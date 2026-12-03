@@ -1836,6 +1836,20 @@
     return out;
   }
 
+  // 首页三张卡片的计数跟着数据走，避免新增条目后仍显示旧数字
+  function syncCardCounts() {
+    for (var i = 0; i < SECTIONS.length; i++) {
+      var def = SECTIONS[i];
+      var n = rowsFor(def.key).length;
+      def.count = n;
+      var card = document.querySelector('.card[data-section="' + def.key + '"]');
+      if (!card) continue;
+      card.setAttribute('aria-label', def.name + '，' + n + ' 项，展开细则');
+      var meta = card.querySelector('.card__name i');
+      if (meta) meta.textContent = n + ' 项';
+    }
+  }
+
   var F = {
     name: 0, bucket: 1, date: 2, label: 3, prec: 4, tier: 5, url: 6,
     group: 7, host: 8, timeText: 9, affinity: 10, rating: 11,
@@ -2587,6 +2601,7 @@
     renderCard(cards[m], 0, false, performance.now() / 1000);
   }
 
+  syncCardCounts();
   route();
 
   /* 首帧兜底：字体加载、窗口尺寸、恢复前台都会重排，卡片 canvas 会被算成 0 尺寸。
