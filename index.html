@@ -347,6 +347,40 @@
 
   .sub__head { padding: 44px 0 24px; }
 
+  .sub__head { position: relative; }
+
+  .sub__total {
+    position: absolute;
+    right: 0;
+    top: 54px;
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .sub__total b {
+    font-family: var(--serif);
+    font-size: clamp(34px, 3.6vw, 50px);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+  }
+
+  .sub__total span {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    opacity: .55;
+  }
+
+  @media (max-width: 720px) {
+    .sub__total { position: static; margin-top: 18px; }
+    .sub__total b { display: inline; font-size: 28px; }
+    .sub__total span { display: inline; margin-left: 8px; letter-spacing: .14em; }
+  }
+
   .sub__kicker {
     margin: 0 0 16px;
     font-family: var(--sans);
@@ -982,14 +1016,14 @@
 
     <section class="grid" id="grid" aria-label="三个分区：比赛、展会、活动">
       <article class="card" data-section="match" tabindex="0" role="group"
-               aria-label="比赛，117 项，展开细则"
+               aria-label="比赛，展开细则"
                style="--bg:#eeeeeb; --base:#cdcdcb; --fg:#202220; --detect:#267dff; --btn-line:rgba(32,34,32,.24); --btn-fill:rgba(32,34,32,.06);">
         <div class="card__base" aria-hidden="true"></div>
         <div class="card__face">
           <canvas class="card__canvas" aria-hidden="true" role="presentation"></canvas>
           <div class="card__head">
             <div class="card__mark" aria-hidden="true"></div>
-            <span class="card__name"><b>比赛</b><i>117 项</i></span>
+            <span class="card__name"><b>比赛</b></span>
           </div>
           <div class="card__stage" aria-hidden="true"></div>
           <div class="card__foot">
@@ -1003,14 +1037,14 @@
       </article>
 
       <article class="card" data-section="show" tabindex="0" role="group"
-               aria-label="展会，11 项，展开细则"
+               aria-label="展会，展开细则"
                style="--bg:#2152e7; --base:#5e81ec; --fg:#f2f6ff; --detect:#91dcff; --btn-line:rgba(242,246,255,.42); --btn-fill:rgba(242,246,255,.12);">
         <div class="card__base" aria-hidden="true"></div>
         <div class="card__face">
           <canvas class="card__canvas" aria-hidden="true" role="presentation"></canvas>
           <div class="card__head">
             <div class="card__mark" aria-hidden="true"></div>
-            <span class="card__name"><b>展会</b><i>11 项</i></span>
+            <span class="card__name"><b>展会</b></span>
           </div>
           <div class="card__stage" aria-hidden="true"></div>
           <div class="card__foot">
@@ -1024,14 +1058,14 @@
       </article>
 
       <article class="card" data-section="meet" tabindex="0" role="group"
-               aria-label="活动，9 项，展开细则"
+               aria-label="活动，展开细则"
                style="--bg:#111212; --base:#525353; --fg:#f4f5f4; --detect:#4eaeff; --btn-line:rgba(244,245,244,.38); --btn-fill:rgba(244,245,244,.1);">
         <div class="card__base" aria-hidden="true"></div>
         <div class="card__face">
           <canvas class="card__canvas" aria-hidden="true" role="presentation"></canvas>
           <div class="card__head">
             <div class="card__mark" aria-hidden="true"></div>
-            <span class="card__name"><b>活动</b><i>9 项</i></span>
+            <span class="card__name"><b>活动</b></span>
           </div>
           <div class="card__stage" aria-hidden="true"></div>
           <div class="card__foot">
@@ -1085,6 +1119,7 @@
     <h1 id="subTitle"></h1>
     <p class="sub__poem" id="subPoem"></p>
     <p class="sub__meta" id="subMeta"></p>
+    <div class="sub__total" aria-hidden="true"><b id="subTotal">0</b><span>项</span></div>
     <div class="sub__rules" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   </header>
 
@@ -1859,9 +1894,7 @@
       def.count = n;
       var card = document.querySelector('.card[data-section="' + def.key + '"]');
       if (!card) continue;
-      card.setAttribute('aria-label', def.name + '，' + n + ' 项，展开细则');
-      var meta = card.querySelector('.card__name i');
-      if (meta) meta.textContent = n + ' 项';
+      card.setAttribute('aria-label', def.name + '，展开细则');
     }
   }
 
@@ -1905,7 +1938,7 @@
     dl.appendChild(kv('类型', r[F.bucket] || '—'));
     if (r[F.host]) dl.appendChild(kv('主办', r[F.host]));
     if (r[F.timeText]) dl.appendChild(kv('周期', r[F.timeText]));
-    dl.appendChild(kv('目录', r[F.inCatalog] ? ('第 ' + r[F.catalogNum] + ' 项') : '目录外'));
+    dl.appendChild(kv('目录编号', r[F.inCatalog] ? ('#' + r[F.catalogNum]) : '目录外'));
 
     box.appendChild(dl);
 
@@ -2021,6 +2054,7 @@
   var subTitle = document.getElementById('subTitle');
   var subPoem = document.getElementById('subPoem');
   var subMeta = document.getElementById('subMeta');
+  var subTotal = document.getElementById('subTotal');
   var subList = document.getElementById('subList');
   var subBack = document.getElementById('subBack');
 
@@ -2044,7 +2078,8 @@
     subKicker.textContent = def.kicker;
     subTitle.textContent = def.title;
     subPoem.textContent = '「' + def.poem + '」';
-    subMeta.textContent = def.rule + ' 共 ' + rows.length + ' 项，按日期升序；数据来自活动日历与竞赛总目录，按月更新。';
+    subMeta.textContent = def.rule + '按日期升序；数据来自活动日历与竞赛总目录，按月更新。';
+    if (subTotal) subTotal.textContent = rows.length;
 
     subList.textContent = '';
 
@@ -2059,9 +2094,7 @@
       head.className = 'sub__group';
       var a = document.createElement('span');
       a.textContent = groups[g].title;
-      var b = document.createElement('span');
-      b.textContent = groups[g].list.length + ' 项';
-      head.appendChild(a); head.appendChild(b);
+      head.appendChild(a);
 
       var ul = document.createElement('ul');
       ul.className = 'sub__rows';
