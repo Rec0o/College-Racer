@@ -1418,6 +1418,10 @@
     var factor = (m.w / cols) / WIDTH_NORM;
     var seed = card.def.seed, drift = t * 0.17;
 
+    var px = card.pointerX, py = card.pointerY;
+    var mR = Math.max(m.w, m.h) * 0.85;
+    var boost = card.pointerIn ? (0.22 + 0.78 * card.pulse) : 0;
+
     ctx.lineCap = 'butt';
     ctx.strokeStyle = card.def.lineColor;
 
@@ -1432,6 +1436,17 @@
           var luma = (card.table[(si * 2) * GRID + ci] + card.table[(si * 2 + 1) * GRID + ci]) * 0.5;
           var n = noise2(c * 0.35 + seed, s * 0.5 - drift);
           var b = luma * 0.94 + n * 0.12 * (0.25 + luma * 0.75);
+
+          /* 自下而上缓慢流动的亮度带，让静态标志也能“呼吸” */
+          b += 0.11 * Math.sin((s / rows) * 2.6 - t * 1.9 + c * 0.16 + seed);
+
+          /* 指针邻近的局部提亮：离开后随 pulse 衰减回去 */
+          if (boost > 0.001) {
+            var dx = x - px, dy = m.y + (s + 0.5) * ch - py;
+            var d = Math.sqrt(dx * dx + dy * dy) / mR;
+            if (d < 1) b += boost * (1 - d) * (1 - d) * 0.9;
+          }
+
           b = b < 0 ? 0 : (b > 1 ? 1 : b);
           if (tierOf(b) !== tier) continue;
           var y0 = m.y + s * ch + 0.35;
@@ -1441,7 +1456,7 @@
         }
       }
       if (any) {
-        ctx.globalAlpha = Math.max(ALPHAS[tier], 0.24);
+        ctx.globalAlpha = Math.min(1, Math.max(ALPHAS[tier], 0.2) + boost * 0.12);
         ctx.lineWidth = Math.max(0.5, WIDTHS[tier] * factor);
         ctx.stroke();
       }
@@ -1718,12 +1733,12 @@
     for (var i = 0; i < cards.length; i++) {
       if (cards[i].active) renderCard(cards[i], dt, true, now / 1000);
     }
-    if (motionOn && visible && !subEl.hidden && anyActive()) rafId = requestAnimationFrame(loop);
+    if (motionOn && visible && subEl.hidden && anyActive()) rafId = requestAnimationFrame(loop);
     else lastFrame = 0;
   }
 
   function kick() {
-    if (!motionOn || !visible || subEl.hidden || !anyActive()) return;
+    if (!motionOn || !visible || !subEl.hidden || !anyActive()) return;
     if (!rafId) rafId = requestAnimationFrame(loop);
   }
 
